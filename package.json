@@ -3,11 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "prisma generate --schema prisma/schema.sqlite.prisma && next dev",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:push": "prisma db push --schema prisma/schema.sqlite.prisma",
+    "db:seed": "prisma generate --schema prisma/schema.sqlite.prisma && tsx prisma/seed.ts",
+    "db:push:deploy": "prisma db push",
+    "db:seed:deploy": "prisma generate && tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
