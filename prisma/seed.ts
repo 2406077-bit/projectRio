@@ -207,6 +207,12 @@ function findDummyImage(all: DummyProduct[], category: string, needle: string): 
 
 async function downloadImage(url: string, destPath: string): Promise<boolean> {
   try {
+    await fs.access(destPath);
+    return true;
+  } catch {
+    // file not found, continue downloading
+  }
+  try {
     const res = await fetch(url);
     if (!res.ok) return false;
     const contentType = res.headers.get("content-type") ?? "";
@@ -230,9 +236,19 @@ async function main() {
     findDummyImage(dummy, "furniture", ""),
     findDummyImage(dummy, "kitchen-accessories", ""),
   ].filter((u): u is string => Boolean(u));
-  for (const src of heroSources) {
-    const ok = await downloadImage(src, path.join(process.cwd(), "public", "hero.jpg"));
-    if (ok) break;
+  const heroPath = path.join(process.cwd(), "public", "hero.jpg");
+  let heroExists = false;
+  try {
+    await fs.access(heroPath);
+    heroExists = true;
+  } catch {
+    heroExists = false;
+  }
+  if (!heroExists) {
+    for (const src of heroSources) {
+      const ok = await downloadImage(src, heroPath);
+      if (ok) break;
+    }
   }
 
   await prisma.orderItem.deleteMany();
